@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>우리반 패들렛</title>
+<script>
+/* ★ 여기만 고치면 됩니다. 앱스 스크립트를 배포하고 받은 주소(…/exec)를 따옴표 안에 붙여 넣으세요.
+   비워 두면 저장되지 않는 체험 모드로 열립니다. */
+const API_URL = "";
+</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  color-scheme:light;
+  --ink:#22302b; --soft:#5d6b65; --line:#d9dfdb; --paper:#fff; --desk:#eef1ec;
+  --green:#1f6b52; --green-d:#17513e; --red:#b93a2b;
+  --title:"Jua","Pretendard Variable",sans-serif;
+  --body:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;background:var(--desk);color:var(--ink);font:400 16px/1.55 var(--body);word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3{font-family:var(--title);font-weight:400;line-height:1.25;margin:0;text-wrap:balance}
+p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #2d7ff0;outline-offset:2px}
+[hidden]{display:none!important}
+
+.btn{min-height:44px;padding:8px 18px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-weight:600;white-space:nowrap}
+.btn:hover{background:#f4f6f3}
+.btn.main{background:var(--green);border-color:var(--green);color:#fff}
+.btn.main:hover{background:var(--green-d)}
+.btn.warn{color:var(--red)}
+.btn:disabled{opacity:.55;cursor:progress}
+.plain{border:0;background:none;padding:8px;min-height:40px;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
+
+#demo{background:#fff3c9;color:var(--ink);padding:8px 16px;text-align:center;font-size:14px}
+
+/* 들어오기 */
+.gate{min-height:calc(100dvh - 40px);display:grid;place-items:center;padding:24px 16px}
+.gate form{width:min(420px,100%);background:#fff;border-radius:18px;padding:32px 28px;display:grid;gap:18px}
+.gate h1{font-size:34px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:46dvh;overflow:auto;padding:3px}
+.names button{min-height:46px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:600}
+.names button:hover{background:#e6f1ec;border-color:var(--green)}
+
+label.f{display:grid;gap:6px;font-weight:600;font-size:15px}
+label.f small,.hint{font-weight:400;color:var(--soft);font-size:14px}
+input[type=text],input[type=password],input[type=url],textarea,select{width:100%;min-height:46px;padding:10px 12px;border:1px solid #b9c3bd;border-radius:10px;background:#fff;font-weight:400;font-size:16px}
+textarea{resize:vertical;min-height:120px}
+.err{color:var(--red);font-weight:600}
+
+/* 머리글 */
+header{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:14px clamp(14px,3vw,32px)}
+header .t{flex:1 1 240px;min-width:0}
+header h1{font-size:clamp(24px,3.4vw,34px)}
+header .d{opacity:.85;margin-top:2px}
+header .who{font-size:14px;opacity:.85}
+header .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* 보드 목록 */
+.shelfs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:18px;padding:10px clamp(14px,3vw,32px) 60px}
+.tile{color:var(--ink);border:0;text-align:left;padding:0;border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.tile:hover h2{text-decoration:underline;text-underline-offset:4px}
+.tile .sw{height:92px;display:flex;gap:7px;align-items:flex-end;padding:0 16px;overflow:hidden}
+.tile .sw i{flex:1;border-radius:4px 4px 0 0}
+.tile .in{padding:14px 16px 16px;display:grid;gap:4px;width:100%}
+.tile h2{font-size:21px}
+.tile p{color:var(--soft);font-size:14px}
+.empty{padding:48px 20px;text-align:center;display:grid;gap:14px;justify-items:center}
+.empty h2{font-size:24px}
+
+/* 배경 */
+.bg-칠판{background:#2b5a4b;color:#f6faf7}
+.bg-모눈{background:#fbfcf8 linear-gradient(#dfe8e0 1px,transparent 1px) 0 0/24px 24px;background-image:linear-gradient(#dfe8e0 1px,transparent 1px),linear-gradient(90deg,#dfe8e0 1px,transparent 1px)}
+.bg-하늘{background:#a9d3ec;color:#12303f}
+.bg-살구{background:#f6c8a8;color:#46260f}
+.bg-밤{background:#27304f;color:#f2f4fb}
+.bg-풀밭{background:#bcd98f;color:#22350c}
+
+/* 글 */
+.wall{padding:8px clamp(14px,3vw,32px) 110px;display:flex;gap:16px;align-items:flex-start}
+.wall .colm{flex:1 1 0;min-width:0;display:grid;gap:16px}
+.shelf{padding:8px clamp(14px,3vw,32px) 110px;display:flex;gap:16px;align-items:flex-start;overflow-x:auto}
+.shelf .colm{flex:0 0 min(290px,82vw);display:grid;gap:14px}
+.shelf .colm h2{font-size:21px;display:flex;justify-content:space-between;align-items:baseline}
+.shelf .colm h2 span{font:500 14px var(--body);opacity:.8}
+.shelf .put{min-height:46px;border:2px dashed currentColor;border-radius:10px;background:none;color:inherit;font-weight:700;opacity:.8}
+.shelf .put:hover{opacity:1}
+.line{padding:8px 14px 110px;display:grid;gap:18px;width:min(640px,100%);margin:auto}
+
+.post{background:var(--c,#fff);color:var(--ink);border-radius:5px;padding:14px 16px 8px;display:grid;gap:9px;box-shadow:0 1px 2px rgb(0 0 0/.18);cursor:pointer}
+.post:hover{box-shadow:0 3px 9px rgb(0 0 0/.24)}
+.post.new{animation:stick .32s ease-out}
+@keyframes stick{from{transform:translateY(-10px) rotate(-1.5deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.post.new{animation:none}}
+.post h3{font-size:20px}
+.meta{font-size:13.5px;color:#4c5953;display:flex;gap:4px 8px;flex-wrap:wrap;align-items:center}
+.meta b{color:var(--ink);font-size:14.5px}
+.tag{background:var(--ink);color:#fff;border-radius:4px;padding:1px 7px;font-size:12.5px;font-weight:600}
+.tag.w{background:#8a4b00}
+.txt{white-space:pre-wrap}
+.post .txt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:12;overflow:hidden}
+.pic{width:100%;display:block;border-radius:3px;background:rgb(0 0 0/.07);object-fit:cover}
+.yt{position:relative}
+.yt::after{content:"▶";position:absolute;inset:0;margin:auto;width:58px;height:42px;border-radius:10px;background:rgb(0 0 0/.72);color:#fff;display:grid;place-items:center;font-size:19px}
+.att{display:flex;gap:8px;align-items:center;min-height:44px;width:100%;padding:8px 12px;border:1px solid rgb(0 0 0/.18);border-radius:8px;background:rgb(255 255 255/.6);color:inherit;text-decoration:none;font-size:14.5px;font-weight:600;text-align:left}
+.att:hover{background:#fff}
+.att span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.foot{display:flex;gap:4px;margin:0 -8px}
+.foot button{min-height:40px;min-width:44px;border:0;background:none;border-radius:8px;padding:4px 9px;font-weight:600;font-size:14.5px;color:#4c5953;font-variant-numeric:tabular-nums}
+.foot button:hover{background:rgb(0 0 0/.07)}
+.foot .on{color:#c22f4e}
+
+.add{position:fixed;right:clamp(16px,3vw,32px);bottom:calc(22px + env(safe-area-inset-bottom));min-height:58px;padding:0 26px;border:2px solid #fff;border-radius:30px;background:var(--green);color:#fff;font:400 20px var(--title);box-shadow:0 3px 12px rgb(0 0 0/.3)}
+.add:hover{background:var(--green-d)}
+
+/* 창 */
+dialog{border:0;padding:0;border-radius:16px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:#fff;color:var(--ink);overflow:auto}
+dialog::backdrop{background:rgb(20 30 26/.55)}
+.box{padding:22px 24px;display:grid;gap:16px}
+.box h2{font-size:25px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row.end{justify-content:flex-end}
+.dots{display:flex;gap:9px;flex-wrap:wrap}
+.dots label{position:relative;cursor:pointer;text-align:center;font-size:13px}
+.dots input{position:absolute;opacity:0;inset:0;margin:0}
+.dots i{display:block;width:44px;height:44px;border-radius:9px;border:1px solid rgb(0 0 0/.22)}
+.dots input:checked+i{outline:3px solid var(--green);outline-offset:2px}
+.dots input:focus-visible+i{outline:3px solid #2d7ff0;outline-offset:2px}
+.chk{display:flex;gap:10px;align-items:center;min-height:40px}
+.chk input{width:21px;height:21px;accent-color:var(--green);flex:none}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:4px}
+legend{font-weight:600;font-size:15px;padding:0 0 6px}
+.prev{max-height:220px;max-width:100%;border-radius:8px;display:block}
+.cm{display:grid;gap:12px}
+.cm>div{display:grid;gap:2px;border-top:1px solid var(--line);padding-top:10px}
+.cm .meta button{border:0;background:none;color:var(--red);padding:4px 8px;font-size:13.5px}
+.vid{width:100%;aspect-ratio:16/9;border:0;border-radius:8px}
+#detail .in{background:var(--c,#fff)}
+#toast{position:fixed;inset:auto auto 96px 50%;transform:translateX(-50%);background:#1c2622;color:#fff;border-radius:10px;padding:12px 20px;font-weight:600;max-width:calc(100vw - 32px);z-index:9;margin:0;border:0}
+#qr{display:grid;place-items:center}
+#qr img,#qr canvas{border:12px solid #fff}
+</style>
+</head>
+<body>
+<div id="demo" hidden>체험 모드예요. 여기서 쓴 글은 저장되지 않고 새로고침하면 사라져요.</div>
+<main id="app"></main>
+<dialog id="editor" aria-label="글쓰기"></dialog>
+<dialog id="detail" aria-label="글 자세히 보기"></dialog>
+<dialog id="setting" aria-label="보드 설정"></dialog>
+<dialog id="share" aria-label="보드 주소 나누기"></dialog>
+<dialog id="ask" aria-label="확인"></dialog>
+<div id="toast" popover="manual" role="status"></div>
+
+<script>
+"use strict";
+const COLORS = { 하양:"#ffffff", 노랑:"#fff0a3", 분홍:"#ffd3dc", 하늘:"#cfe8fa", 연두:"#d9efbf", 보라:"#e4d8f7" };
+const BGS = ["칠판","모눈","하늘","살구","밤","풀밭"];
+const MAX_MB = 10;
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const DEMO = !API_URL.trim();
+$("#demo").hidden = !DEMO;
+
+/* 화면 조각 만들기: 학생이 쓴 글은 항상 글자로만 들어가서 코드가 실행되지 않습니다. */
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "style") el.style.cssText = v;
+    else if (k in el && typeof v !== "string") el[k] = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  el.append(...kids.flat().filter(x => x != null && x !== false));
+  return el;
+}
+
+/* ───── 저장소 ───── */
+const store = {
+  get(k, s = localStorage) { try { return s.getItem("padlet:" + k) || ""; } catch { return ""; } },
+  set(k, v, s = localStorage) { try { v ? s.setItem("padlet:" + k, v) : s.removeItem("padlet:" + k); } catch {} }
+};
+const me = {
+  name: store.get("name"), code: store.get("code"), tpw: store.get("tpw", sessionStorage), className: "우리반 패들렛",
+  get teacher() { return !!this.tpw; }, get in() { return this.teacher || !!(this.name && this.code); }
+};
+const memKeys = {};
+function deviceKey() { // 내 글을 알아보는 열쇠. 한 태블릿을 여럿이 써도 이름마다 따로 만듭니다.
+  const n = "key:" + (me.teacher ? "선생님" : me.name);
+  let k = store.get(n) || memKeys[n];
+  if (!k) {
+    k = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
+    memKeys[n] = k; store.set(n, k);
+  }
+  return k;
+}
+
+/* ───── 서버와 이야기하기 ───── */
+async function api(action, data = {}) {
+  const q = { action, name: me.name, code: me.code, tpw: me.tpw, key: me.name || me.tpw ? deviceKey() : "", ...data };
+  if (DEMO) return demoApi(q);
+  let r;
+  try {
+    // 머리글을 따로 붙이지 않아야 앱스 스크립트가 다른 주소의 요청을 받아 줍니다.
+    const res = await fetch(API_URL.trim(), { method: "POST", body: JSON.stringify(q) });
+    r = JSON.parse(await res.text());
+  } catch {
+    throw new Error("서버와 연결되지 않아요. 인터넷과 앱스 스크립트 배포 주소를 확인해 주세요.");
+  }
+  if (!r.ok) throw Object.assign(new Error(r.error), { code: r.code });
+  return r.data;
+}
+
+let toastT;
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  if (t.showPopover) { try { t.hidePopover(); } catch {} t.showPopover(); }
+  clearTimeout(toastT);
+  toastT = setTimeout(() => { try { t.hidePopover(); } catch {} }, 3200);
+}
+async function busy(btn, label, fn) {
+  const old = btn.textContent;
+  btn.disabled = true; btn.textContent = label;
+  try { return await fn(); }
+  catch (e) { handle(e); }
+  finally { btn.disabled = false; btn.textContent = old; }
+}
+function handle(e) {
+  if (e.code === "AUTH") { leave(e.message); return; }
+  if (e.code === "GONE") { location.hash = ""; }
+  toast(e.message);
+}
+function confirmBox(msg, yes) {
+  return new Promise(ok => {
+    const d = $("#ask");
+    let v = false;
+    d.replaceChildren(h("div", { class: "box" }, h("p", {}, msg), h("div", { class: "row end" },
+      h("button", { class: "btn", onclick: () => d.close() }, "취소"),
+      h("button", { class: "btn warn", onclick: () => { v = true; d.close(); } }, yes))));
+    d.addEventListener("close", () => ok(v), { once: true });
+    d.showModal();
+  });
+}
+
+/* ───── 들어오기 ───── */
+function leave(msg = "") {
+  document.querySelectorAll("dialog[open]").forEach(d => d.close());
+  me.tpw = ""; me.name = ""; me.code = "";
+  store.set("tpw", "", sessionStorage); store.set("name", ""); store.set("code", "");
+  cur = null;
+  gate(msg);
+}
+function gate(msg = "", teacher = false) {
+  document.body.className = "";
+  const err = h("p", { class: "err", role: "alert" }, msg);
+  const input = h("input", { type: teacher ? "password" : "text", required: true, autocomplete: "off", autocapitalize: "none", maxLength: 60 });
+  const go = h("button", { class: "btn main" }, "들어가기");
+  const form = h("form", {
+    onsubmit: async ev => {
+      ev.preventDefault();
+      err.textContent = ""; go.disabled = true; go.textContent = "확인하는 중…";
+      const v = input.value.trim();
+      try {
+        if (teacher) {
+          const r = await api("login", { tpw: v });
+          me.tpw = v; me.className = r.className;
+          store.set("tpw", v, sessionStorage);
+          route();
+        } else {
+          const r = await api("login", { code: v });
+          me.className = r.className;
+          pickName(v, r.roster);
+        }
+      } catch (e) { err.textContent = e.message; }
+      go.disabled = false; go.textContent = "들어가기";
+    }
+  },
+    h("h1", { id: "cname" }, me.className),
+    h("label", { class: "f" }, teacher ? "선생님 비밀번호" : "학급 코드", input,
+      DEMO && h("small", {}, "체험 모드에서는 아무 글자나 넣어도 들어가져요.")),
+    err, go,
+    h("button", { type: "button", class: "plain", onclick: () => gate("", !teacher) }, teacher ? "학생으로 들어가기" : "선생님으로 들어가기"));
+  app.replaceChildren(h("div", { class: "gate" }, form));
+  input.focus();
+}
+function pickName(code, roster) {
+  const enter = name => {
+    me.name = name; me.code = code;
+    store.set("name", name); store.set("code", code);
+    route();
+  };
+  const input = h("input", { type: "text", maxLength: 20, required: true, autocomplete: "off" });
+  app.replaceChildren(h("div", { class: "gate" }, h("form", {
+    onsubmit: ev => { ev.preventDefault(); const n = input.value.trim(); if (n) enter(n); }
+  },
+    h("h1", {}, "누구인가요?"),
+    roster.length
+      ? h("div", { class: "names" }, roster.map(n => h("button", { type: "button", onclick: () => enter(n) }, n)))
+      : [h("label", { class: "f" }, "내 이름", input), h("button", { class: "btn main" }, "시작하기")],
+    h("button", { type: "button", class: "plain", onclick: () => gate() }, "뒤로"))));
+  if (!roster.length) input.focus();
+}
+
+/* ───── 보드 목록 ───── */
+function whoBar() {
+  return [h("span", { class: "who" }, me.teacher ? "선생님" : me.name), h("button", { class: "btn", onclick: () => leave() }, "나가기")];
+}
+let routeNo = 0;
+async function home() {
+  const no = ++routeNo;
+  cur = null;
+  document.body.className = "";
+  document.title = me.className;
+  const list = h("div", { class: "shelfs" }, h("p", {}, "보드를 가져오는 중이에요…"));
+  app.replaceChildren(h("header", {}, h("div", { class: "t" }, h("h1", {}, me.className)),
+    h("div", { class: "acts" }, me.teacher && h("button", { class: "btn main", onclick: () => boardForm() }, "새 보드 만들기"), whoBar())), list);
+  try {
+    const bs = await api("boards");
+    if (no !== routeNo) return;
+    if (!bs.length) {
+      list.replaceWith(h("div", { class: "empty" }, h("h2", {}, "아직 보드가 없어요"),
+        h("p", {}, me.teacher ? "첫 보드를 만들면 학생들이 바로 글을 붙일 수 있어요." : "선생님이 보드를 열면 여기에 보여요.")));
+      return;
+    }
+    const cs = Object.values(COLORS);
+    list.replaceChildren(...bs.map((b, n) => h("button", { class: "tile", onclick: () => location.hash = "b=" + b.id },
+      h("span", { class: "sw bg-" + bgOf(b), "aria-hidden": "true" },
+        [0, 1, 2, 3].map(i => h("i", { style: `background:${cs[(i + n) % 6]};height:${[52, 70, 40, 60][(i + n) % 4]}px` }))),
+      h("span", { class: "in" }, h("h2", {}, b.title), b.desc && h("p", {}, b.desc),
+        h("p", {}, `글 ${b.count}개` + (b.open ? "" : " · 학생에게 숨김"))))));
+  } catch (e) { if (no === routeNo) { list.replaceChildren(h("p", {}, e.message)); if (e.code === "AUTH") handle(e); } }
+}
+const bgOf = b => BGS.includes(b.bg) ? b.bg : "모눈";
+
+/* ───── 보드 ───── */
+let cur = null; // {id, v, board, posts, comments}
+let known = new Set();
+async function openBoard(id) {
+  ++routeNo;
+  cur = { id, v: "" }; known = new Set();
+  document.body.className = "";
+  app.replaceChildren(h("div", { class: "empty" }, h("p", {}, "보드를 펼치는 중이에요…")));
+  try { await refresh(true); }
+  catch (e) {
+    if (e.code) return handle(e);
+    app.replaceChildren(h("div", { class: "empty" }, h("p", {}, e.message), h("button", { class: "btn", onclick: () => openBoard(id) }, "다시 열기")));
+  }
+}
+let writes = 0; // 저장이 끝난 뒤의 자료만 화면에 반영하려고 셉니다.
+async function refresh(force) {
+  const c = cur;
+  if (!c) return;
+  const w = writes;
+  const r = await api("board", { id: c.id, v: force ? "" : c.v });
+  if (cur !== c || r.same || w !== writes) return;
+  const first = !c.board;
+  Object.assign(c, r);
+  drawBoard(first);
+  if ($("#detail").open) drawDetail();
+}
+// 다른 친구가 올린 글을 8초쯤마다 확인합니다. 화면을 보고 있을 때만 합니다.
+(function poll() {
+  setTimeout(async () => {
+    if (cur && cur.board && !document.hidden) { try { await refresh(); } catch (e) { if (e.code) handle(e); } }
+    poll();
+  }, 7000 + Math.random() * 3000);
+})();
+async function act(action, data) { writes++; try { return await api(action, data); } finally { writes++; } }
+
+const canWrite = () => me.teacher || cur.board.write;
+function sorted() {
+  const dir = cur.board.layout === "줄" ? 1 : -1;
+  return [...cur.posts].sort((a, b) => (b.pin - a.pin) || dir * (a.at - b.at));
+}
+function drawBoard(first) {
+  const b = cur.board;
+  document.title = b.title + " · " + me.className;
+  document.body.className = "bg-" + bgOf(b);
+  const oldShelf = app.querySelector(".shelf"), sx = oldShelf ? oldShelf.scrollLeft : 0, y = scrollY;
+  const head = h("header", {},
+    h("button", { class: "btn", onclick: () => location.hash = "" }, "보드 목록"),
+    h("div", { class: "t" }, h("h1", {}, b.title), b.desc && h("p", { class: "d" }, b.desc)),
+    h("div", { class: "acts" }, me.teacher && [
+      h("button", { class: "btn", onclick: shareBox }, "주소 나누기"),
+      h("button", { class: "btn", onclick: () => boardForm(b) }, "보드 설정")], whoBar()));
+  const posts = sorted();
+  const make = p => card(p, !first && !known.has(p.id));
+  let body;
+  if (b.layout === "선반") {
+    const cols = b.cols.length ? b.cols : ["모두"];
+    body = h("div", { class: "shelf" }, cols.map((c, i) => {
+      const mine = posts.filter(p => p.col === c || (i === 0 && !cols.includes(p.col)));
+      return h("section", { class: "colm" }, h("h2", {}, c, h("span", {}, mine.length + "개")),
+        canWrite() && h("button", { class: "put", onclick: () => postForm(null, c) }, "여기에 붙이기"), mine.map(make));
+    }));
+  } else if (!posts.length) {
+    body = h("div", { class: "empty" }, h("h2", {}, "아직 붙은 글이 없어요"), canWrite() && h("p", {}, "첫 번째 글을 붙여 보세요."));
+  } else if (b.layout === "줄") {
+    body = h("div", { class: "line" }, posts.map(make));
+  } else {
+    const n = wallCols(), cols = Array.from({ length: n }, () => ({ h: 0, k: [] }));
+    posts.forEach(p => { const c = cols.reduce((a, x) => x.h < a.h ? x : a); c.k.push(make(p)); c.h += guess(p); });
+    body = h("div", { class: "wall" }, cols.map(c => h("div", { class: "colm" }, c.k)));
+  }
+  app.replaceChildren(head, body, canWrite() && b.layout !== "선반"
+    ? h("button", { class: "add", onclick: () => postForm() }, "글 붙이기") : "");
+  posts.forEach(p => known.add(p.id));
+  if (body.className === "shelf") body.scrollLeft = sx;
+  if (!first) scrollTo(0, y);
+}
+const wallCols = () => Math.max(1, Math.min(6, Math.floor((innerWidth - 20) / 270)));
+function guess(p) { // 칸 높이를 고르게 하려고 글의 높이를 어림합니다.
+  let n = 95 + Math.min(12, p.body.split("\n").reduce((a, l) => a + Math.max(1, Math.ceil(l.length / 17)), 0)) * 25;
+  if (p.title) n += 34;
+  if (p.file) n += p.file.img ? 240 * Math.min(1.6, (p.file.h || 3) / (p.file.w || 4)) : 52;
+  if (p.link) n += ytId(p.link) ? 140 : 52;
+  return n;
+}
+let lastCols = wallCols();
+addEventListener("resize", () => { const n = wallCols(); if (n !== lastCols) { lastCols = n; if (cur && cur.board) drawBoard(true); } });
+
+const colorOf = p => COLORS[p.color] || "#fff";
+function ago(t) {
+  const m = Math.floor((Date.now() - t) / 60000);
+  if (m < 1) return "방금";
+  if (m < 60) return m + "분 전";
+  if (m < 1440) return Math.floor(m / 60) + "시간 전";
+  const d = new Date(t);
+  return `${d.getMonth() + 1}월 ${d.getDate()}일`;
+}
+function ytId(u) {
+  const m = /^https?:\/\/(?:www\.|m\.)?(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})/.exec(u || "");
+  return m && m[1];
+}
+function host(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } }
+
+/* 사진: 드라이브에서 바로 불러오고, 안 되면 서버가 대신 읽어 줍니다. */
+const blobs = new Map();
+function blobUrl(p) {
+  if (!blobs.has(p.file.id)) blobs.set(p.file.id, api("file", { post: p.id }).then(r => {
+    const bin = atob(r.data), a = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([a], { type: r.mime }));
+  }).catch(e => { blobs.delete(p.file.id); throw e; }));
+  return blobs.get(p.file.id);
+}
+function picture(p, big) {
+  const f = p.file, r = f.w && f.h ? (big ? f.w / f.h : Math.max(.625, f.w / f.h)) : 4 / 3;
+  const img = h("img", { class: "pic", alt: (p.title || p.name + "의 글") + " 사진", style: `aspect-ratio:${r}` });
+  const viaServer = () => blobUrl(p).then(u => { img.src = u; }).catch(() => { img.alt = "사진을 불러오지 못했어요"; });
+  if (f.url) img.src = f.url;
+  else if (f.pub && !blobs.has(f.id)) {
+    img.referrerPolicy = "no-referrer";
+    img.addEventListener("error", viaServer, { once: true });
+    img.src = `https://drive.google.com/thumbnail?id=${encodeURIComponent(f.id)}&sz=w${big ? 1600 : 800}`;
+  } else viaServer();
+  return img;
+}
+function attach(p) {
+  const f = p.file;
+  const label = [h("b", {}, "파일"), h("span", {}, f.name)];
+  if (f.pub) return h("a", { class: "att", href: `https://drive.google.com/file/d/${encodeURIComponent(f.id)}/view`, target: "_blank", rel: "noopener", onclick: e => e.stopPropagation() }, label);
+  return h("button", { class: "att", onclick: async e => {
+    e.stopPropagation(); toast("파일을 가져오는 중이에요…");
+    try { h("a", { href: f.url || await blobUrl(p), download: f.name }).click(); } catch (x) { handle(x); }
+  } }, label);
+}
+function linkBox(u) {
+  return /^https?:\/\//i.test(u) && h("a", { class: "att", href: u, target: "_blank", rel: "noopener noreferrer", onclick: e => e.stopPropagation() }, h("b", {}, "링크"), h("span", {}, host(u)));
+}
+function meta(p) {
+  return h("div", { class: "meta" }, h("b", {}, p.name), h("span", {}, ago(p.at) + (p.edited ? " · 고침" : "")),
+    p.pin && h("span", { class: "tag" }, "고정"), p.wait && h("span", { class: "tag w" }, "승인 기다리는 중"));
+}
+function likeBtn(p) {
+  return cur.board.like && h("button", { class: p.liked ? "on" : "", "aria-pressed": String(p.liked), "aria-label": `좋아요 ${p.likes}개`, onclick: async e => {
+    e.stopPropagation();
+    p.liked = !p.liked; p.likes += p.liked ? 1 : -1;
+    const redraw = () => { if (cur && cur.board) { drawBoard(true); if ($("#detail").open) drawDetail(); } };
+    redraw();
+    try { await act("like", { id: p.id, on: p.liked }); }
+    catch (x) { p.liked = !p.liked; p.likes += p.liked ? 1 : -1; redraw(); handle(x); }
+  } }, (p.liked ? "♥ " : "♡ ") + p.likes);
+}
+function card(p, isNew) {
+  const n = cur.comments.filter(c => c.post === p.id).length, yt = ytId(p.link);
+  return h("article", { class: "post" + (isNew ? " new" : ""), style: "--c:" + colorOf(p), onclick: () => detail(p.id) },
+    meta(p), p.title && h("h3", {}, p.title),
+    p.file && (p.file.img ? picture(p) : attach(p)),
+    p.body && h("p", { class: "txt" }, p.body),
+    yt ? h("div", { class: "yt" }, h("img", { class: "pic", alt: "유튜브 영상", style: "aspect-ratio:16/9", src: `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` })) : p.link && linkBox(p.link),
+    h("div", { class: "foot" }, likeBtn(p),
+      h("button", { onclick: e => { e.stopPropagation(); detail(p.id); } }, cur.board.comment ? `댓글 ${n}` : "크게 보기"),
+      me.teacher && p.wait && h("button", { onclick: e => { e.stopPropagation(); mod(e.target, "approve", p, {}, "글을 게시했어요."); } }, "승인하기")));
+}
+async function mod(btn, action, p, extra, msg) {
+  await busy(btn, "처리 중…", async () => { await act(action, { id: p.id, ...extra }); await refresh(true); toast(msg); });
+}
+
+/* ───── 글 크게 보기 ───── */
+let openId = "", frame = null;
+function detail(id) {
+  openId = id; frame = null;
+  const d = $("#detail");
+  d.replaceChildren(h("div", { id: "dtop" }), h("div", { id: "dcm" }));
+  drawDetail();
+  if (!d.open) d.showModal();
+  d.scrollTop = 0;
+}
+$("#detail").addEventListener("close", () => $("#detail").replaceChildren());
+function drawDetail() {
+  const d = $("#detail"), p = cur && cur.posts.find(x => x.id === openId);
+  if (!p) { if (d.open) { d.close(); toast("지워진 글이에요."); } return; }
+  // 바뀐 게 없으면 그대로 둡니다. 보던 영상이 끊기지 않게 하려는 것입니다.
+  const sig = JSON.stringify([p, cur.board.like]);
+  if (d.dataset.sig !== sig || !$("#dtop").firstChild) {
+    d.dataset.sig = sig;
+    const yt = ytId(p.link), mine = p.mine || me.teacher;
+    $("#dtop").replaceChildren(h("div", { class: "box in", style: "--c:" + colorOf(p) },
+      h("div", { class: "row", style: "justify-content:space-between" }, meta(p), h("button", { class: "btn", onclick: () => d.close() }, "닫기")),
+      p.title && h("h2", {}, p.title), p.file && (p.file.img ? picture(p, true) : attach(p)),
+      p.body && h("p", { class: "txt" }, p.body),
+      yt && h("iframe", { class: "vid", src: "https://www.youtube-nocookie.com/embed/" + yt, title: "유튜브 영상", allow: "fullscreen; encrypted-media; picture-in-picture", referrerpolicy: "strict-origin-when-cross-origin" }),
+      p.link && linkBox(p.link),
+      h("div", { class: "row" }, h("div", { class: "foot", style: "margin:0;flex:1" }, likeBtn(p)),
+        me.teacher && p.wait && h("button", { class: "btn main", onclick: e => mod(e.target, "approve", p, {}, "글을 게시했어요.") }, "승인하기"),
+        me.teacher && h("button", { class: "btn", onclick: e => mod(e.target, "pin", p, { on: !p.pin }, p.pin ? "고정을 풀었어요." : "맨 앞에 고정했어요.") }, p.pin ? "고정 풀기" : "고정"),
+        mine && canWrite() && h("button", { class: "btn", onclick: () => { d.close(); postForm(p); } }, "고치기"),
+        mine && h("button", { class: "btn warn", onclick: async () => {
+          if (!await confirmBox("이 글을 지울까요?", "지우기")) return;
+          try { await act("delPost", { id: p.id }); d.close(); await refresh(true); toast("글을 지웠어요."); } catch (e) { handle(e); }
+        } }, "지우기"))));
+  }
+  const box = $("#dcm");
+  if (!cur.board.comment) { box.replaceChildren(); return; }
+  if (!box.firstChild) {
+    const input = h("input", { type: "text", maxLength: 500, placeholder: "댓글 쓰기", "aria-label": "댓글 쓰기", style: "flex:1;width:auto;min-width:0" });
+    const send = h("button", { class: "btn main" }, "올리기");
+    box.append(h("div", { class: "box" }, h("form", { class: "row", style: "flex-wrap:nowrap", onsubmit: ev => {
+      ev.preventDefault();
+      const body = input.value.trim();
+      if (!body || send.disabled) return;
+      busy(send, "올리는 중…", async () => { await act("addComment", { post: openId, body }); input.value = ""; await refresh(true); });
+    } }, input, send), h("div", { class: "cm" })));
+  }
+  box.querySelector(".cm").replaceChildren(...cur.comments.filter(c => c.post === p.id).sort((a, b) => a.at - b.at).map(c =>
+    h("div", {}, h("div", { class: "meta" }, h("b", {}, c.name), ago(c.at),
+      (c.mine || me.teacher) && h("button", { onclick: async () => {
+        if (!await confirmBox("이 댓글을 지울까요?", "지우기")) return;
+        try { await act("delComment", { id: c.id }); await refresh(true); } catch (e) { handle(e); }
+      } }, "지우기")), h("p", { class: "txt" }, c.body))));
+}
+
+/* ───── 글쓰기 ───── */
+function readB64(blob) {
+  return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(",") + 1)); r.onerror = no; r.readAsDataURL(blob); });
+}
+async function prepare(file) { // 사진은 1600픽셀로 줄여서 올립니다. 위치 정보도 함께 지워집니다.
+  if (file.type.startsWith("image/")) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image(); img.src = url; await img.decode();
+      const s = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = h("canvas"); c.width = Math.max(1, Math.round(img.naturalWidth * s)); c.height = Math.max(1, Math.round(img.naturalHeight * s));
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      const b = await new Promise(ok => c.toBlob(ok, "image/jpeg", .85));
+      return { name: file.name.replace(/\.\w+$/, "") + ".jpg", mime: "image/jpeg", img: true, w: c.width, h: c.height, data: await readB64(b), url: URL.createObjectURL(b) };
+    } catch { throw new Error("이 사진은 열 수 없어요. JPG나 PNG 사진으로 골라 주세요."); }
+    finally { URL.revokeObjectURL(url); }
+  }
+  if (file.size > MAX_MB * 1048576) throw new Error(`파일은 ${MAX_MB}MB까지 올릴 수 있어요. 큰 영상은 유튜브 링크로 넣어 주세요.`);
+  return { name: file.name, mime: file.type || "application/octet-stream", img: false, data: await readB64(file), url: URL.createObjectURL(file) };
+}
+function dots(name, items, val, style) {
+  return h("div", { class: "dots" }, items.map(k => h("label", {}, h("input", { type: "radio", name, value: k, checked: k === val }), style(k), k)));
+}
+function postForm(p, col) {
+  const b = cur.board, d = $("#editor");
+  let file = null, keep = !!(p && p.file), reading = null;
+  const title = h("input", { type: "text", maxLength: 100 }), body = h("textarea", { maxLength: 5000 });
+  const link = h("input", { type: "text", maxLength: 1000, inputmode: "url", placeholder: "유튜브나 웹 주소" });
+  if (p) { title.value = p.title; body.value = p.body; link.value = p.link; }
+  const sel = b.layout === "선반" && b.cols.length && h("select", {}, b.cols.map(c => h("option", { value: c, selected: c === (p ? p.col : col) }, c)));
+  const prev = h("div"), pick = h("input", { type: "file", hidden: true, onchange: () => { take(pick.files[0]); pick.value = ""; } });
+  const send = h("button", { class: "btn main" }, p ? "고친 내용 저장" : "붙이기");
+  const show = () => {
+    const f = file || (keep && p.file);
+    prev.replaceChildren(f ? h("div", { class: "row" },
+      file && f.img ? h("img", { class: "prev", src: f.url, alt: "고른 사진" }) : h("span", {}, f.name),
+      h("button", { type: "button", class: "btn warn", onclick: () => { file = null; keep = false; show(); } }, "빼기")) : "");
+  };
+  const take = async f => {
+    if (!f) return;
+    prev.replaceChildren(h("p", { class: "hint" }, "파일을 준비하는 중이에요…"));
+    const job = reading = prepare(f);
+    try { const r = await job; if (reading === job) file = r; } catch (e) { toast(e.message); }
+    if (reading === job) reading = null;
+    show();
+  };
+  show();
+  const form = h("form", { class: "box",
+    onpaste: e => { const f = [...e.clipboardData.files][0]; if (f) { e.preventDefault(); take(f); } },
+    ondragover: e => e.preventDefault(), ondrop: e => { if (e.dataTransfer.files[0]) { e.preventDefault(); take(e.dataTransfer.files[0]); } },
+    onsubmit: ev => {
+      ev.preventDefault();
+      if (send.disabled) return;
+      busy(send, p ? "저장하는 중…" : "붙이는 중…", async () => {
+        if (reading) await reading.catch(() => {});
+        const { url, ...up } = file || {};
+        await act("savePost", { post: {
+          id: p ? p.id : "", board: b.id, title: title.value, body: body.value, link: link.value,
+          color: form.elements.color.value, col: sel ? sel.value : (p ? p.col : ""), file: file ? up : null, keepFile: keep && !file
+        } });
+        d.close();
+        await refresh(true);
+        toast(p ? "고쳤어요." : b.approve && !me.teacher ? "선생님이 확인하면 모두에게 보여요." : "글을 붙였어요.");
+      });
+    } },
+    h("h2", {}, p ? "글 고치기" : "글 붙이기"),
+    h("label", { class: "f" }, "제목", title), h("label", { class: "f" }, "내용", body),
+    sel && h("label", { class: "f" }, "붙일 칸", sel),
+    h("div", {}, pick, h("button", { type: "button", class: "btn", onclick: () => pick.click() }, "사진이나 파일 고르기")), prev,
+    h("label", { class: "f" }, "링크", link),
+    h("fieldset", {}, h("legend", {}, "종이 색"), dots("color", Object.keys(COLORS), p && COLORS[p.color] ? p.color : "하양", k => h("i", { style: "background:" + COLORS[k] }))),
+    h("div", { class: "row end" }, h("button", { type: "button", class: "btn", onclick: () => d.close() }, "취소"), send));
+  d.replaceChildren(form);
+  d.showModal(); d.scrollTop = 0;
+  title.focus();
+}
+
+/* ───── 보드 만들기와 설정 (선생님) ───── */
+function boardForm(b) {
+  const d = $("#setting"), v = b || { title: "", desc: "", layout: "담벼락", cols: [], bg: "모눈", write: true, comment: true, like: true, approve: false, open: true };
+  const title = h("input", { type: "text", maxLength: 60, required: true }), desc = h("input", { type: "text", maxLength: 300 });
+  title.value = v.title; desc.value = v.desc;
+  const cols = h("textarea", { style: "min-height:110px", placeholder: "1모둠\n2모둠\n3모둠" }); cols.value = v.cols.join("\n");
+  const colBox = h("label", { class: "f" }, "칸 이름", h("small", {}, "한 줄에 하나씩 적어 주세요."), cols);
+  const layout = h("select", { onchange: () => colBox.hidden = layout.value !== "선반" },
+    [["담벼락", "담벼락 · 자유롭게 붙이기"], ["선반", "선반 · 모둠이나 주제별 칸"], ["줄", "줄 · 쓴 순서대로 한 줄"]].map(([k, t]) => h("option", { value: k, selected: k === v.layout }, t)));
+  colBox.hidden = v.layout !== "선반";
+  const chk = (k, t) => { const i = h("input", { type: "checkbox", name: k }); i.checked = v[k]; return h("label", { class: "chk" }, i, t); };
+  const send = h("button", { class: "btn main" }, b ? "저장" : "만들기");
+  const form = h("form", { class: "box", onsubmit: ev => {
+    ev.preventDefault();
+    if (send.disabled) return;
+    const e = form.elements;
+    busy(send, "저장하는 중…", async () => {
+      const r = await act("saveBoard", { board: { id: b ? b.id : "", title: title.value, desc: desc.value, layout: layout.value, cols: cols.value.split("\n"), bg: e.bg.value,
+        write: e.write.checked, comment: e.comment.checked, like: e.like.checked, approve: e.approve.checked, open: e.open.checked } });
+      d.close();
+      if (b) await refresh(true); else location.hash = "b=" + r.id;
+    });
+  } },
+    h("h2", {}, b ? "보드 설정" : "새 보드 만들기"),
+    h("label", { class: "f" }, "제목", title), h("label", { class: "f" }, "설명", desc),
+    h("label", { class: "f" }, "모양", layout), colBox,
+    h("fieldset", {}, h("legend", {}, "배경"), dots("bg", BGS, bgOf(v), k => h("i", { class: "bg-" + k }))),
+    h("fieldset", {}, h("legend", {}, "학생들이 할 수 있는 일"), chk("open", "보드 보기"), chk("write", "글 붙이기"), chk("comment", "댓글 쓰기"), chk("like", "좋아요 누르기"),
+      chk("approve", "선생님이 승인한 글만 모두에게 보이기")),
+    h("div", { class: "row end" },
+      b && h("button", { type: "button", class: "btn warn", style: "margin-right:auto", onclick: async () => {
+        if (!await confirmBox(`'${b.title}' 보드를 지울까요? 붙어 있는 글도 함께 보이지 않게 돼요.`, "보드 지우기")) return;
+        try { await act("delBoard", { id: b.id }); d.close(); location.hash = ""; toast("보드를 지웠어요."); } catch (e) { handle(e); }
+      } }, "보드 지우기"),
+      h("button", { type: "button", class: "btn", onclick: () => d.close() }, "취소"), send));
+  d.replaceChildren(form);
+  d.showModal(); d.scrollTop = 0;
+  title.focus();
+}
+function shareBox() {
+  const d = $("#share"), url = location.href, input = h("input", { type: "text", readOnly: true, "aria-label": "보드 주소" }), qr = h("div", { id: "qr" });
+  input.value = url;
+  d.replaceChildren(h("div", { class: "box" }, h("h2", {}, "주소 나누기"),
+    h("p", { class: "hint" }, "학생이 이 주소로 들어와 학급 코드를 넣으면 바로 이 보드가 열려요."), qr, input,
+    h("div", { class: "row end" }, h("button", { class: "btn", onclick: () => d.close() }, "닫기"),
+      h("button", { class: "btn main", onclick: async () => { try { await navigator.clipboard.writeText(url); toast("주소를 복사했어요."); } catch { input.select(); toast("주소를 길게 눌러 복사해 주세요."); } } }, "주소 복사"))));
+  d.showModal();
+  const draw = () => { if (window.QRCode) new QRCode(qr, { text: url, width: 220, height: 220 }); };
+  if (window.QRCode) draw();
+  else document.head.append(h("script", { src: "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js", onload: draw }));
+}
+
+/* ───── 체험 모드: 서버 없이 브라우저 안에서만 움직입니다 ───── */
+const demo = (() => {
+  const t = Date.now(), m = 60000;
+  const board = (id, title, desc, layout, cols, bg) => ({ id, title, desc, layout, cols, bg, write: true, comment: true, like: true, approve: false, open: true });
+  const post = (id, bd, name, title, body, color, min, x = {}) => ({ id, bd, name, title, body, color, col: "", link: "", file: null, likes: 0, liked: false, pin: false, wait: false, at: t - min * m, edited: false, key: "", ...x });
+  return {
+    v: 1,
+    boards: [board("d1", "이번 주 고마웠던 일", "친구나 가족에게 고마웠던 일을 한 가지씩 붙여요.", "담벼락", [], "칠판"),
+      board("d2", "모둠별 화산 조사", "조사한 내용을 우리 모둠 칸에 붙여요.", "선반", ["1모둠", "2모둠", "3모둠", "4모둠"], "모눈")],
+    posts: [
+      post("p1", "d1", "선생님", "이렇게 써 주세요", "누가, 언제, 무엇을 해 주었는지 적으면 받는 사람이 더 기뻐요.", "하양", 300, { pin: true, likes: 4 }),
+      post("p2", "d1", "하늘", "우산", "비 오는 날 우산을 안 가져왔는데 바다가 같이 쓰자고 해 줬다. 집까지 데려다줘서 정말 고마웠다.", "하늘", 90, { likes: 7 }),
+      post("p3", "d1", "바다", "", "급식 시간에 내가 물을 쏟았을 때 솔이가 휴지를 가져와서 같이 닦아 줬어!", "노랑", 74, { likes: 5 }),
+      post("p4", "d1", "솔", "할머니의 김치전", "내가 먹고 싶다고 하니까 할머니가 바로 부쳐 주셨다. 네 장이나 먹었다.", "분홍", 52, { likes: 9 }),
+      post("p5", "d1", "가온", "수학 설명", "나눗셈이 어려웠는데 하늘이가 그림으로 설명해 줘서 이해했다.\n다음에는 내가 도와주고 싶다.", "연두", 33, { likes: 3 }),
+      post("p6", "d1", "누리", "", "아빠가 자전거 바퀴에 바람을 넣어 주셨다.", "보라", 12, { likes: 2 }),
+      post("p7", "d2", "하늘", "화산이란?", "땅속 깊은 곳의 마그마가 땅 위로 나와서 만들어진 지형이다.", "하양", 60, { col: "1모둠", likes: 2 }),
+      post("p8", "d2", "솔", "현무암과 화강암", "현무암은 색이 어둡고 알갱이가 작다. 화강암은 색이 밝고 알갱이가 크다.", "노랑", 41, { col: "2모둠", likes: 3 }),
+      post("p9", "d2", "누리", "화산이 주는 이로움", "온천을 만들 수 있고, 화산재가 쌓인 땅은 시간이 지나면 농사짓기 좋아진다.", "연두", 20, { col: "3모둠" })],
+    comments: [{ id: "c1", post: "p2", name: "바다", body: "나도 같이 가서 재밌었어!", at: t - 80 * m, key: "" }]
+  };
+})();
+async function demoApi(q) {
+  await new Promise(r => setTimeout(r, 120));
+  const D = demo, k = q.key, T = !!q.tpw, name = T ? "선생님" : q.name, P = D.posts.find(p => p.id === q.id);
+  const id = () => "x" + Math.random().toString(36).slice(2, 10);
+  if (!["login", "hello", "boards", "board"].includes(q.action)) D.v++;
+  switch (q.action) {
+    case "hello": case "login": return { className: "우리반 패들렛", roster: [] };
+    case "boards": return D.boards.filter(b => T || b.open).map(b => ({ ...b, count: D.posts.filter(p => p.bd === b.id && !p.wait).length }));
+    case "board": {
+      if (q.v === D.v) return { same: true };
+      const board = D.boards.find(b => b.id === q.id && (T || b.open));
+      if (!board) throw Object.assign(new Error("없는 보드이거나 선생님이 닫아 둔 보드예요."), { code: "GONE" });
+      const posts = D.posts.filter(p => p.bd === q.id && (!p.wait || T || p.key === k)).map(p => ({ ...p, mine: p.key === k }));
+      return { v: D.v, board: { ...board }, posts, comments: D.comments.map(c => ({ ...c, mine: c.key === k })) };
+    }
+    case "savePost": {
+      const s = q.post, b = D.boards.find(x => x.id === s.board), old = D.posts.find(p => p.id === s.id);
+      let link = s.link.trim(); if (link && !/^[a-z][\w+.-]*:/i.test(link)) link = "https://" + link;
+      if (link && !/^https?:\/\/\S+$/i.test(link)) throw new Error("링크 주소를 다시 확인해 주세요.");
+      if (!s.title.trim() && !s.body.trim() && !link && !s.file && !s.keepFile) throw new Error("내용을 적거나 사진을 넣어 주세요.");
+      const f = s.file && { ...s.file, id: id(), pub: false, url: `data:${s.file.mime};base64,${s.file.data}`, data: "" };
+      const x = { title: s.title.trim(), body: s.body.trim(), link, color: s.color, col: s.col, wait: b.approve && !T };
+      if (old) Object.assign(old, x, { edited: true, file: f || (s.keepFile ? old.file : null) });
+      else D.posts.push({ id: id(), bd: s.board, name, ...x, file: f, likes: 0, liked: false, pin: false, at: Date.now(), edited: false, key: k });
+      return true;
+    }
+    case "delPost": D.posts = D.posts.filter(p => p !== P); return true;
+    case "like": P.likes += (q.on ? 1 : 0) - (P.liked ? 1 : 0); P.liked = q.on; return P.likes;
+    case "pin": P.pin = q.on; return true;
+    case "approve": P.wait = false; return true;
+    case "addComment": D.comments.push({ id: id(), post: q.post, name, body: q.body, at: Date.now(), key: k }); return true;
+    case "delComment": D.comments = D.comments.filter(c => c.id !== q.id); return true;
+    case "saveBoard": {
+      const b = { ...q.board, cols: q.board.cols.map(c => c.trim()).filter(Boolean) }, old = D.boards.find(x => x.id === b.id);
+      if (old) return Object.assign(old, b);
+      b.id = id(); D.boards.unshift(b); return b;
+    }
+    case "delBoard": D.boards = D.boards.filter(b => b.id !== q.id); return true;
+  }
+}
+
+/* ───── 시작 ───── */
+function route() {
+  if (!me.in) return gate();
+  document.querySelectorAll("dialog[open]").forEach(d => d.close());
+  const m = /^#b=([\w-]+)$/.exec(location.hash);
+  m ? openBoard(m[1]) : home();
+}
+addEventListener("hashchange", route);
+document.querySelectorAll("dialog").forEach(d => { if (d.id === "detail" || d.id === "share") d.addEventListener("click", e => { if (e.target === d) d.close(); }); });
+route();
+api("hello").then(r => {
+  me.className = r.className || me.className;
+  const t = $("#cname"); if (t) t.textContent = me.className;
+  if (!cur) { document.title = me.className; const x = app.querySelector("header h1"); if (x) x.textContent = me.className; }
+}).catch(e => { if (!me.in) { const x = app.querySelector(".err"); if (x) x.textContent = e.message; } });
+</script>
+</body>
+</html>
